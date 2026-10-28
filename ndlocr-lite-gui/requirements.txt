@@ -2,14 +2,15 @@ flet==0.27.6
 dill==0.3.8
 lxml==5.4.0
 networkx==3.3
-pillow==12.1.1
+pillow==13.0.0; python_version >= "3.11"
+pillow==12.3.0; python_version == "3.10"
 ordered-set==4.1.0
 protobuf==6.31.1
 pyparsing==3.1.2
 PyYAML==6.0.1
 tqdm==4.66.4
 reportlab==4.2.5
-pypdfium2==4.30.0
+pypdfium2==5.14.0
 numpy==2.2.2
 opencv-python-headless==4.11.0.86
 onnxruntime==1.26.0; python_version >= "3.11" and sys_platform != "darwin"

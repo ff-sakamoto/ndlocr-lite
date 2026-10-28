@@ -8,7 +8,7 @@
 # 前提: pip install zstandard  (onefile 圧縮に必要)
 
 $ErrorActionPreference = "Stop"
-$python = "C:\Users\fanfa\.pyenv\pyenv-win\versions\3.10.5\python.exe"
+$python = "D:\python_dev\ndlocr\venv312\Scripts\python.exe"
 
 Set-Location $PSScriptRoot
 

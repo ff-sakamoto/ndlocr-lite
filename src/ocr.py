@@ -152,6 +152,10 @@ def process_detector(detector,inputname:str,npimage:np.ndarray,outputpath:str,is
     return detections,classeslist
 
 
+# Pillow は拡張子でなく中身で形式判定するため、処理対象の拡張子に対応する形式のみ許可する
+# (PSD/MPO/DCX 等、拡張子を偽装した入力のデコードを防ぐ)。
+ALLOWED_IMAGE_FORMATS = ["JPEG", "PNG", "TIFF", "JPEG2000", "BMP", "WEBP"]
+
 # block_ad, block_table は既存のテキストブロック関連付け処理(get_relationship_rect)で
 # 内部の文字行が別途拾われるため、定義ファイルの指定に関わらず常に除外する。
 BLOCK_CLASSES_ALWAYS_EXCLUDED_FROM_SUBDETECT = {"block_ad", "block_table"}
@@ -496,12 +500,11 @@ def process_pdf_documents(args, pdf_paths: list[str]):
         for page_index in range(len(pdf_doc)):
             page_name = f"{output_stem}_{page_index + 1:05}.png"
             print(f"[INFO] OCR PDF page {page_index + 1}/{len(pdf_doc)}: {pdf_path_obj.name}")
-            rendered_pages = pdf_doc.render(
-                pypdfium2.PdfBitmap.to_pil,
-                page_indices=[page_index],
-                scale=render_scale,
-            )
-            pil_image = next(iter(rendered_pages)).convert("RGB")
+            pdf_page = pdf_doc[page_index]
+            try:
+                pil_image = pdf_page.render(scale=render_scale).to_pil().convert("RGB")
+            finally:
+                pdf_page.close()
             img = np.array(pil_image)
             page_result = _run_ocr_on_image_array(
                 detector=detector,
@@ -609,7 +612,7 @@ def process(args):
 
     for inputpath in inputpathlist:
         ext=inputpath.split(".")[-1]
-        pil_image = Image.open(inputpath).convert('RGB')
+        pil_image = Image.open(inputpath, formats=ALLOWED_IMAGE_FORMATS).convert('RGB')
         img = np.array(pil_image)
         start = time.time()
         allxmlstr="<OCRDATASET>\n"

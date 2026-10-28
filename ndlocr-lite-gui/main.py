@@ -320,7 +320,7 @@ class ImageSelector:
         self.page.update()
 
     def crop_region(self, e):
-        pilimg = Image.open(self.img.src)
+        pilimg = Image.open(self.img.src, formats=ocr.ALLOWED_IMAGE_FORMATS)
         pilimg = pilimg.convert('RGB')
         rwidth, rheight = pilimg.size
         if rheight < rwidth:
@@ -865,12 +865,12 @@ def main(page: ft.Page):
             os.makedirs(os.path.join(os.getcwd(), PDFTMPPATH), exist_ok=True)
             doc = pypdfium2.PdfDocument(pdf_path)
             try:
-                pdfarray = doc.render(
-                    pypdfium2.PdfBitmap.to_pil,
-                    page_indices=[i for i in range(len(doc))],
-                    scale=100 / 72,
-                )
-                for ix, image in enumerate(list(pdfarray)):
+                for ix in range(len(doc)):
+                    pdf_page = doc[ix]
+                    try:
+                        image = pdf_page.render(scale=100 / 72).to_pil()
+                    finally:
+                        pdf_page.close()
                     outputtmppath = os.path.join(os.getcwd(), PDFTMPPATH, '{}_{:05}.jpg'.format(filestem, ix))
                     inputpathlist.append(outputtmppath)
                     image = image.convert('RGB')
@@ -912,12 +912,11 @@ def main(page: ft.Page):
                     progressmessage.value = f'{pdf_path_obj.name} page {page_index + 1}/{page_count}'
                     progressmessage.update()
 
-                    rendered_pages = pdf_doc.render(
-                        pypdfium2.PdfBitmap.to_pil,
-                        page_indices=[page_index],
-                        scale=render_scale,
-                    )
-                    pil_image = next(iter(rendered_pages)).convert('RGB')
+                    pdf_page = pdf_doc[page_index]
+                    try:
+                        pil_image = pdf_page.render(scale=render_scale).to_pil().convert('RGB')
+                    finally:
+                        pdf_page.close()
                     img = np.array(pil_image)
 
                     page_result = ocr._run_ocr_on_image_array(
@@ -1060,7 +1059,7 @@ def main(page: ft.Page):
                         break
                     progressmessage.value = inputpath
                     progressmessage.update()
-                    pil_image = Image.open(inputpath).convert('RGB')
+                    pil_image = Image.open(inputpath, formats=ocr.ALLOWED_IMAGE_FORMATS).convert('RGB')
                     img = np.array(pil_image)
                     start = time.time()
                     img_h, img_w = img.shape[:2]
