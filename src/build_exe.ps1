@@ -8,7 +8,7 @@
 # 前提: pip install zstandard  (onefile 圧縮に必要)
 
 $ErrorActionPreference = "Stop"
-$python = "D:\python_dev\ndlocr\venv312\Scripts\python.exe"
+$python = "D:\python_dev\ndlocr\venv314\Scripts\python.exe"
 
 Set-Location $PSScriptRoot
 
@@ -30,6 +30,9 @@ Write-Host "[INFO] Nuitka ビルド開始: ocr.py -> ocr.dist\ocr.exe"
     --nofollow-import-to=IPython `
     --nofollow-import-to=notebook `
     --nofollow-import-to=torch `
+    --nofollow-import-to=ssl `
+    --nofollow-import-to=_ssl `
+    --nofollow-import-to=_hashlib `
     --jobs=12 `
     ocr.py
 
