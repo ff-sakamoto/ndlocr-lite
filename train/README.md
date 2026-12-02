@@ -18,6 +18,7 @@ python3 -m venv deimenv
 source ./deimenv/bin/activate
 git clone https://github.com/Intellindust-AI-Lab/DEIMv2
 cd DEIMv2
+git reset --hard 726dee043b1f62f5c31ca8de5d2d9f2f6ccf38a4
 python3 -m pip install --upgrade pip
 pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu121
 pip install faster-coco-eval>=1.6.7 PyYAML tensorboard scipy calflops transformers
@@ -141,3 +142,65 @@ python3 convert2onnx.py
 モデルに対応するonnxファイルが生成されます。
 
 NDLOCR-Liteで利用する場合は、--rec-weightsオプションでonnxファイルのパスを指定してください。
+
+
+## 表構造認識(TableCenterNet)
+
+Anyi Xiao and Cihui Yang. TableCenterNet: A one-stage network for table structure recognition. arXiv:2504.17522, 2025. (https://arxiv.org/abs/2504.17522)
+
+を利用して表構造認識モデルを作成します。
+
+（準備中）
+
+
+
+## pytorchチェックポイントファイルの提供（ファインチューニング用途を想定）
+### ■NDLOCR-Lite ver1.0/ver1.1
+#### DEIMv2
+* 上記「学習(1)」に対応
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1_models/deimv2-phase1-checkpoint0119.pth
+
+* 上記「学習(2)」に対応
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1_models/deimv2-phase2-checkpoint0064.pth
+
+
+#### PARSeq
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1_models/parseq-ndl-16x256-30-tiny-192epoch-tegaki3.ckpt
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1_models/parseq-ndl-16x384-50-tiny-146epoch-tegaki2.ckpt
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1_models/parseq-ndl-16x768-100-tiny-165epoch-tegaki2.ckpt
+
+
+
+### ■NDLOCR-Lite ver1.2
+
+#### PARSeq
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1.2_models/parseq-ndl-24x256-30-tiny-189epoch-tegaki3-r8data-202604.ckpt
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1.2_models/parseq-ndl-24x384-50-tiny-300epoch-tegaki3-r8data-202604.ckpt
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver1.2_models/parseq-ndl-24x768-100-tiny-153epoch-tegaki3-r8data-202604.ckpt
+
+
+### ■NDLOCR-Lite ver2.0
+#### DEIMv2
+* 上記「学習(2)」に対応
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver2.0_models/deimv2-phase2-checkpoint0054.pth
+
+#### PARSeq
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver2.0_models/parseq-ndl-24x256-30-tiny-499epoch-261124.ckpt
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver2.0_models/parseq-ndl-24x384-50-tiny-278epoch-261124.ckpt
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver2.0_models/parseq-ndl-24x768-100-tiny-153epoch-20261104.ckpt
+
+#### TableCenterNet
+
+https://lab.ndl.go.jp/dataset/ndlocr-lite/ver2.0_models/tablecenternet_model_200epoch.pth

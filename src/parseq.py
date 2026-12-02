@@ -7,6 +7,14 @@ import cv2
 from typing import Tuple, List
 from onnx_session_cache import create_cached_session
 
+
+def _remove_ascii_spaces_around_japanese_punctuation(text: str) -> str:
+    for punctuation in "、。":
+        text = text.replace(f" {punctuation}", punctuation)
+        text = text.replace(f"{punctuation} ", punctuation)
+    return text
+
+
 class PARSEQ:
     def __init__(self,
                  model_path: str,
@@ -52,7 +60,7 @@ class PARSEQ:
 
     def preprocess(self, img: np.ndarray) -> np.ndarray:
         h,w=img.shape[:2]
-        if h>w:
+        if h>w*0.8:
             img=cv2.rotate(img,cv2.ROTATE_90_COUNTERCLOCKWISE)
         resized=cv2.resize(img,(self.input_width, self.input_height),interpolation=cv2.INTER_LINEAR)
         input_image=np.ascontiguousarray(resized[:,:,::-1]).astype(np.float32)
@@ -67,8 +75,9 @@ class PARSEQ:
         input_tensor = self.preprocess(img)
         outputs = self.session.run(self.output_names, {self.input_names[0]: input_tensor})[0]
         indices = np.argmax(outputs[0], axis=1)
+        #print(indices.size,indices)
         stop_idx = np.where(indices == 0)[0]
         end_pos = stop_idx[0] if stop_idx.size > 0 else len(indices)
         resval = indices[:end_pos].tolist()
         resstr = "".join([self.charlist[i - 1] for i in resval])
-        return resstr
+        return _remove_ascii_spaces_around_japanese_punctuation(resstr)
